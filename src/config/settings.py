@@ -1,0 +1,34 @@
+# AirControl - Application Settings
+
+APP_NAME = "AirControl"
+APP_VERSION = "1.0.0"
+
+# Camera settings
+CAMERA_INDEX = 0
+CAMERA_WIDTH = 1280
+CAMERA_HEIGHT = 720
+CAMERA_FPS = 30
+
+# Hand tracking
+MAX_HANDS = 1
+DETECTION_CONFIDENCE = 0.70
+TRACKING_CONFIDENCE = 0.70
+
+# Cursor settings
+FRAME_MARGIN = 0.10
+CURSOR_SMOOTHING = 0.25
+
+# Pinch detection
+PINCH_THRESHOLD = 0.35
+DRAG_HOLD_SECONDS = 0.40
+
+# Scrolling
+SCROLL_THRESHOLD = 0.008
+SCROLL_SENSITIVITY = 900
+
+# Right click
+RIGHT_CLICK_MAX_HOLD = 0.70
+
+# Dashboard
+DASHBOARD_REFRESH_MS = 15
+MAX_LOG_ENTRIES = 50
