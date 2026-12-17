@@ -1,32 +1,53 @@
 import cv2
 import mediapipe as mp
 import pyautogui
-import time
 import numpy as np
+import time
+import speech_recognition as sr
+import os
+import webbrowser
 
-# Disable fail-safe (important)
+# ---------------- SETTINGS ----------------
 pyautogui.FAILSAFE = False
 
-# Mediapipe setup
+CLICK_DELAY = 0.8
+prev_x, prev_y = 0, 0
+click_time = 0
+
+# ---------------- MEDIAPIPE ----------------
 mp_hands = mp.solutions.hands
 mp_draw = mp.solutions.drawing_utils
 hands = mp_hands.Hands(max_num_hands=1, min_detection_confidence=0.7)
 
-# Webcam
-cap = cv2.VideoCapture(0)
-
-# Screen size
+# ---------------- SCREEN ----------------
 screen_w, screen_h = pyautogui.size()
 
-# Variables
-prev_x, prev_y = 0, 0
-click_time = 0
-last_action = 0
+# ---------------- VOICE FUNCTIONS ----------------
+def listen_command():
+    r = sr.Recognizer()
+    with sr.Microphone() as source:
+        print("🎤 Listening...")
+        audio = r.listen(source)
 
-CLICK_DELAY = 0.8
-ACTION_DELAY = 2
+    try:
+        command = r.recognize_google(audio).lower()
+        print("You said:", command)
+        return command
+    except:
+        return ""
 
-finger_tips = [4, 8, 12, 16, 20]
+def execute_command(command):
+    if "open chrome" in command:
+        os.system("start chrome")
+
+    elif "open notepad" in command:
+        os.system("notepad")
+
+    elif "open youtube" in command:
+        webbrowser.open("https://www.youtube.com")
+
+# ---------------- CAMERA ----------------
+cap = cv2.VideoCapture(0)
 
 while True:
     success, img = cap.read()
@@ -49,7 +70,7 @@ while True:
                 cx, cy = int(lm.x * w), int(lm.y * h)
                 lm_list.append((cx, cy))
 
-            # ---------------- MOUSE CONTROL ----------------
+            # ---------------- MOUSE MOVE ----------------
             x, y = lm_list[8]
 
             screen_x = np.interp(x, [0, w], [0, screen_w])
@@ -74,50 +95,20 @@ while True:
                 cv2.putText(img, "CLICK", (10, 100),
                             cv2.FONT_HERSHEY_SIMPLEX, 1, (0,255,255), 2)
 
-            # ---------------- FINGER DETECTION ----------------
-            fingers = []
-
-            # Thumb
-            if lm_list[4][0] < lm_list[3][0]:
-                fingers.append(1)
-            else:
-                fingers.append(0)
-
-            # Other fingers
-            for tip in finger_tips[1:]:
-                if lm_list[tip][1] < lm_list[tip - 2][1]:
-                    fingers.append(1)
-                else:
-                    fingers.append(0)
-
-            # ---------------- OPERATIONS ----------------
-            if time.time() - last_action > ACTION_DELAY:
-
-                # Close window (fist)
-                if fingers == [0,0,0,0,0]:
-                    pyautogui.hotkey("alt", "f4")
-                    last_action = time.time()
-
-                # Maximize (open hand)
-                elif fingers == [1,1,1,1,1]:
-                    pyautogui.hotkey("win", "up")
-                    last_action = time.time()
-
-                # Minimize (2 fingers)
-                elif fingers == [0,1,1,0,0]:
-                    pyautogui.hotkey("win", "down")
-                    last_action = time.time()
-
-            # ---------------- DISPLAY ----------------
-            cv2.putText(img, f'Fingers: {fingers}', (10, 50),
-                        cv2.FONT_HERSHEY_SIMPLEX, 1, (0,255,0), 2)
-
+            # ---------------- VISUAL ----------------
             cv2.circle(img, (x, y), 10, (255,0,255), cv2.FILLED)
 
-    cv2.imshow("AI Gesture Control System", img)
+    # ---------------- VOICE TRIGGER ----------------
+    key = cv2.waitKey(1) & 0xFF
 
-    if cv2.waitKey(1) & 0xFF == ord('q'):
+    if key == ord('v'):
+        cmd = listen_command()
+        execute_command(cmd)
+
+    elif key == ord('q'):
         break
+
+    cv2.imshow("AI Gesture + Voice Control", img)
 
 cap.release()
 cv2.destroyAllWindows()

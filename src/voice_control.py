@@ -1,9 +1,10 @@
 import speech_recognition as sr
 import os
-
-r = sr.Recognizer()
+import webbrowser
 
 def listen_command():
+    r = sr.Recognizer()
+
     with sr.Microphone() as source:
         print("Listening...")
         audio = r.listen(source)
@@ -15,10 +16,12 @@ def listen_command():
     except:
         return ""
 
-def open_app(command):
-    if "chrome" in command:
+def execute_command(command):
+    if "open chrome" in command:
         os.system("start chrome")
-    elif "notepad" in command:
-        os.system("start notepad")
-    elif "calculator" in command:
-        os.system("start calc")
+
+    elif "open notepad" in command:
+        os.system("notepad")
+
+    elif "open youtube" in command:
+        webbrowser.open("https://www.youtube.com")
